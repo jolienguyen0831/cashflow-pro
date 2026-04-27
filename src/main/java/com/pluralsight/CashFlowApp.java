@@ -41,7 +41,7 @@ public class CashFlowApp {
                     Please enter your choice: \s""");
             String choice = input.nextLine().toLowerCase().trim();
             switch (choice) {
-                case "e" -> promptDeposit();
+                case "e" -> enterDeposit();
                 case "h" -> inDeposit = false;
                 default -> {
                     System.out.println("Invalid input. Please re-enter!");
@@ -56,12 +56,12 @@ public class CashFlowApp {
         while (inPayment) {
             System.out.print("""
                     \n PAYMENT SCREEN
-                    E. Enter payment information
+                    E. Enter expense information
                     H. Return to homescreen
                     Please enter you choice: \s""");
             String choice = input.nextLine().toLowerCase().trim();
             switch (choice) {
-                case "e" -> promptPayment();
+                case "e" -> enterPayment();
                 case "h" -> inPayment = false;
                 default -> {
                     System.out.println("Invalid input. Please re-enter!");
@@ -97,19 +97,49 @@ public class CashFlowApp {
         }
     }
 
-    private static void promptDeposit() {
-        System.out.print("\nPlease enter your deposit amount: \s");
-        double amount = input.nextDouble();
-        input.nextLine();
-        System.out.print("Enter your deposit description: \s");
-        String description = input.nextLine().trim();
-        System.out.print("Enter your deposit vendor: \s");
-        String vendor = input.nextLine().trim();
-        writeAction(amount,description,vendor);
-
+    private static void enterDeposit() {
+        boolean isCorrect = false;
+        while (!isCorrect) {
+            System.out.print("\nPlease enter your deposit amount: ");
+            double amount = input.nextDouble();
+            input.nextLine();
+            System.out.print("Enter your deposit description: ");
+            String description = input.nextLine().trim();
+            System.out.print("Enter your deposit vendor:  ");
+            String vendor = input.nextLine().trim();
+            System.out.printf("""
+                    Please confirm if the information if correct.
+                    Deposit $%s %s from %s
+                    Is this correct?\s""", amount, description, vendor);
+            String confirmation = input.nextLine().trim();
+            if(confirmation.equalsIgnoreCase("Yes")|| confirmation.equalsIgnoreCase("y")){
+                isCorrect = true;
+            }
+            writeAction(amount, description, vendor);
+        }
     }
 
-    private static void promptPayment() {
+    private static void enterPayment() {
+        boolean isCorrect = false;
+        while (!isCorrect) {
+            System.out.print("\nPlease enter your spending amount: ");
+            double amount = input.nextDouble();
+            input.nextLine();
+            amount = -Math.abs(amount);
+            System.out.print("Enter your expense description: ");
+            String description = input.nextLine().trim();
+            System.out.print("Enter your expense vendor:  ");
+            String vendor = input.nextLine().trim();
+            System.out.printf("""
+                    Please confirm if the information if correct.
+                    Spend $%s %s from %s
+                    Is this correct?\s""", amount, description, vendor);
+            String confirmation = input.nextLine().trim();
+            if(confirmation.equalsIgnoreCase("Yes")|| confirmation.equalsIgnoreCase("y")){
+                isCorrect = true;
+            }
+            writeAction(amount, description, vendor);
+        }
     }
 
     private static void writeAction(double amount, String description, String vendor){
@@ -119,10 +149,12 @@ public class CashFlowApp {
             LocalDateTime localDateTime = LocalDateTime.now();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm:ss");
             String formaterTime = localDateTime.format(formatter);
-            bufferedWriter.write(formaterTime + "|"+ description + "|"+vendor+ "|"+ "|"+amount);
+            bufferedWriter.write(formaterTime + "|"+ description + "|"+vendor+ "|"+amount);
             bufferedWriter.newLine();
+            System.out.println("Successfully save to the system!");
+            Thread.sleep(1000);
             bufferedWriter.close();
-        } catch (IOException e) {
+        } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
         }
     }
