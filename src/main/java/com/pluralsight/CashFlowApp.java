@@ -28,17 +28,17 @@ public class CashFlowApp {
 
     private static void runDepositScreen() throws InterruptedException {
         boolean inDeposit = true;
-        while (inDeposit){
+        while (inDeposit) {
             System.out.print("""
                     \n DEPOSIT SCREEN
                     E. Enter deposit information
                     H. Return to homescreen
                     Please enter your choice: \s""");
             String choice = input.nextLine().toLowerCase().trim();
-            switch (choice){
+            switch (choice) {
                 case "e" -> promptDeposit();
                 case "h" -> inDeposit = false;
-                default ->{
+                default -> {
                     System.out.println("Invalid input. Please re-enter!");
                     Thread.sleep(3000);
                 }
@@ -68,7 +68,7 @@ public class CashFlowApp {
 
     private static void displayLedgerScreen() throws InterruptedException {
         boolean inLedger = true;
-        while (inLedger){
+        while (inLedger) {
             System.out.print("""
                     \n LEDGER SCREEN
                     A. All
@@ -78,7 +78,7 @@ public class CashFlowApp {
                     H. Return to homescreen
                     Please enter your choice: \s""");
             String choice = input.nextLine().toLowerCase().trim();
-            switch (choice){
+            switch (choice) {
                 case "a" -> displayAllEntries();
                 case "d" -> displayDepositEntries();
                 case "p" -> displayPaymentEntries();
@@ -92,13 +92,23 @@ public class CashFlowApp {
         }
     }
 
-    private static void promptDeposit(){}
-    private static void promptPayment(){}
-    private static void displayAllEntries(){}
-    private static void displayDepositEntries(){}
-    private static void displayPaymentEntries(){}
-    private static void displayReportScreen(){}
+    private static void promptDeposit() {
+    }
 
+    private static void promptPayment() {
+    }
+
+    private static void displayAllEntries() {
+    }
+
+    private static void displayDepositEntries() {
+    }
+
+    private static void displayPaymentEntries() {
+    }
+
+    private static void displayReportScreen() {
+    }
 
 
 }
