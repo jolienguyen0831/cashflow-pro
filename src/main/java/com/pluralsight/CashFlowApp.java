@@ -14,6 +14,7 @@ public class CashFlowApp {
     static ArrayList<AccountTransaction> transactions = new ArrayList<>();
 
     public static void main(String[] args) throws InterruptedException {
+        readFile();
         boolean isRunning = true;
         while (isRunning) {
             System.out.print("""
@@ -154,17 +155,24 @@ public class CashFlowApp {
             String formaterTime = localDateTime.format(formatter);
             bufferedWriter.write(formaterTime + "|" + description + "|" + vendor + "|" + amount);
             bufferedWriter.newLine();
+            AccountTransaction currentTransaction = new AccountTransaction();
+            currentTransaction.setDate(localDateTime.toLocalDate());
+            currentTransaction.setTime(localDateTime.toLocalTime());
+            currentTransaction.setDescription(description);
+            currentTransaction.setVendor(vendor);
+            currentTransaction.setAmount(amount);
+
+            transactions.add(currentTransaction);
+
             System.out.println("Successfully saved to the system!");
-            Thread.sleep(1000);
             bufferedWriter.close();
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException e) {
             System.out.println("ERROR: An unexpected error occurred");
             e.printStackTrace();
         }
     }
 
-    private static void displayAllEntries() {
-        readFile();
+    private static void displayAllEntries(){
         printHeadLine();
         for (AccountTransaction t : transactions) {
             printTransactions(t);
@@ -187,11 +195,11 @@ public class CashFlowApp {
     }
 
     private static void readFile() {
+        transactions.clear();
         try {
             FileReader fileReader = new FileReader("transactions.csv");
             BufferedReader bufferedReader = new BufferedReader(fileReader);
             bufferedReader.readLine();
-
             String line;
             while ((line = bufferedReader.readLine()) != null) {
                 String[] tokens = line.split("\\|");
@@ -212,7 +220,6 @@ public class CashFlowApp {
     }
 
     private static void displayDepositEntries() {
-        readFile();
         printHeadLine();
         for (AccountTransaction t : transactions) {
             if (t.getAmount() > 0) {
@@ -222,7 +229,6 @@ public class CashFlowApp {
     }
 
     private static void displayPaymentEntries() {
-        readFile();
         printHeadLine();
         for (AccountTransaction t : transactions) {
             if (t.getAmount() < 0) {
@@ -241,6 +247,7 @@ public class CashFlowApp {
                     3. Year to Date
                     4. Previous Year
                     5. Search by Vendor
+                    6. Custom Search
                     0. Back
                     Please enter your choice: \s""");
             byte choice = input.nextByte();
@@ -251,6 +258,7 @@ public class CashFlowApp {
                 case 3 -> searchYearToDate();
                 case 4 -> searchPreviousYear();
                 case 5 -> searchByVendor();
+                case 6 -> searchByUserValues();
                 case 0 -> isInReportScreen = false;
                 default -> {
                     System.out.println("Invalid Input. Please re-enter");
@@ -260,10 +268,9 @@ public class CashFlowApp {
         }
     }
 
-    private static void searchMonthToDate() throws InterruptedException {
+    private static void searchMonthToDate() {
         double deposit = 0;
         double expense = 0;
-        readFile();
         LocalDate startOfMonth = now.withDayOfMonth(1);
         System.out.println(" ".repeat(30) + "MONTH TO DATE REPORT");
         System.out.println("-".repeat(80));
@@ -280,13 +287,11 @@ public class CashFlowApp {
         System.out.printf("\nMonth to date(MTD) deposit: $%.2f%n", deposit);
         System.out.printf("Month to date(MTD) expense: $%.2f%n", expense);
         System.out.printf("Month to date(MTD) balance: $%.2f%n", deposit + expense);
-        Thread.sleep(5000);
     }
 
-    private static void searchPreviousMonth() throws InterruptedException {
+    private static void searchPreviousMonth() {
         double deposit = 0;
         double expense = 0;
-        readFile();
         LocalDate startPreviousMonth = now.minusMonths(1).withDayOfMonth(1);
         LocalDate endPreviousMonth = startPreviousMonth.withDayOfMonth(startPreviousMonth.lengthOfMonth());
 
@@ -305,13 +310,11 @@ public class CashFlowApp {
         System.out.printf("\nPrevious month deposit: $%.2f%n", deposit);
         System.out.printf("Previous month expense: $%.2f%n", expense);
         System.out.printf("Previous month balance: $%.2f%n", deposit + expense);
-        Thread.sleep(5000);
     }
 
-    private static void searchYearToDate() throws InterruptedException {
+    private static void searchYearToDate() {
         double deposit = 0;
         double expense = 0;
-        readFile();
         LocalDate startYear = now.withDayOfYear(1);
         LocalDate endYear = now;
         System.out.println(" ".repeat(30) + "YEAR TO DATE REPORT");
@@ -329,17 +332,16 @@ public class CashFlowApp {
         System.out.printf("\nYear to Date(YTD) deposit: $%.2f%n", deposit);
         System.out.printf("Year to Date(YTD) expense: $%.2f%n", expense);
         System.out.printf("Year to Date(YTD) balance: $%.2f%n", deposit + expense);
-        Thread.sleep(5000);
+
 
 
     }
 
-    private static void searchPreviousYear() throws InterruptedException {
+    private static void searchPreviousYear(){
         LocalDate startPreviousYear = now.minusYears(1).withDayOfYear(1);
         LocalDate endPreviousYear = startPreviousYear.withDayOfYear(startPreviousYear.lengthOfYear());
         double deposit = 0;
         double expense = 0;
-        readFile();
         System.out.println(" ".repeat(30) + " PREVIOUS YEAR REPORT");
         System.out.println("-".repeat(80));
         for (AccountTransaction t : transactions) {
@@ -355,11 +357,10 @@ public class CashFlowApp {
         System.out.printf("\nPrevious year deposit: $%.2f%n", deposit);
         System.out.printf("Previous year expense: $%.2f%n", expense);
         System.out.printf("Previous year balance: $%.2f%n", deposit + expense);
-        Thread.sleep(5000);
+
     }
 
     private static void searchByVendor() throws InterruptedException {
-        readFile();
         System.out.print("\nEnter vendor name: ");
         String search = input.nextLine().toLowerCase().trim();
         System.out.println("-".repeat(80));
@@ -371,14 +372,25 @@ public class CashFlowApp {
                 found = true;
             }
         }
-        Thread.sleep(4000);
-
         if (!found) {
             System.out.println("No matching records found.");
             Thread.sleep(5000);
+        }
+    }
+    private static void searchByUserValues(){
+        System.out.println("\nStart Date: ");
+        LocalDate start = LocalDate.parse(input.nextLine());
+        System.out.println("End Date: ");
+        LocalDate end = LocalDate.parse(input.nextLine());
+        System.out.println("Enter description: ");
+        String description = input.nextLine().toLowerCase().trim();
+        System.out.println("Enter vendor name: ");
+        String vendor = input.nextLine().toLowerCase().trim();
+        System.out.println("Enter amount: ");
+        double amount = input.nextDouble();
+        input.nextLine();
+        for (AccountTransaction t: transactions){
 
         }
     }
-
-
 }
