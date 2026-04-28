@@ -256,7 +256,28 @@ public class CashFlowApp {
         }
     }
 
-    private static void searchMonthtoDate() {
+    private static void searchMonthtoDate() throws InterruptedException {
+        double deposit = 0;
+        double expense = 0;
+        readFile();
+        LocalDate startOfMonth = LocalDate.now().withDayOfMonth(1);
+        System.out.println("\n\tREPORT MONTH TO DATE");
+        for (AccountTransaction t : transactions){
+            if (!t.getDate().isBefore(startOfMonth)){
+                printTransactions(t);
+                if(t.getAmount() >0){
+                    deposit += t.getAmount();
+                }else{
+                    expense += t.getAmount();
+                }
+            }
+        }
+        System.out.printf("\nMonth to date income: $%.2f%n", deposit);
+        System.out.printf("Month to date expense: $%.2f%n", expense);
+        System.out.printf("Month to date balance: $%.2f%n", deposit + expense);
+        Thread.sleep(5000);
+
+
     }
 
     private static void searchPreviousMonth() {
