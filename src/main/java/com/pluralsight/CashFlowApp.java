@@ -1,14 +1,16 @@
 package com.pluralsight;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class CashFlowApp {
     public static Scanner input = new Scanner(System.in);
+    static ArrayList<AccountTransaction> transactions = new ArrayList<>();
 
     public static void main(String[] args) throws InterruptedException {
         boolean isRunning = true;
@@ -151,15 +153,54 @@ public class CashFlowApp {
             String formaterTime = localDateTime.format(formatter);
             bufferedWriter.write(formaterTime + "|"+ description + "|"+vendor+ "|"+amount);
             bufferedWriter.newLine();
-            System.out.println("Successfully save to the system!");
+            System.out.println("Successfully saved to the system!");
             Thread.sleep(1000);
             bufferedWriter.close();
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
         }
     }
-
     private static void displayAllEntries() {
+        readFile();
+        displayEntries();
+    }
+
+    private static void displayEntries() {
+        System.out.println("-".repeat(100));
+        System.out.printf("%-28s %-20s %-20s %10s%n", "Date/Time", "Description","Vendor","Amount");
+        System.out.println("-".repeat(100));
+        for(AccountTransaction t:transactions){
+            System.out.printf("%s %-18s %-20s %-20s %10s%n",
+                    t.getDate(),
+                    t.getTime(),
+                    t.getDescription(),
+                    t.getVendor(),
+                    t.getAmount());
+        }
+    }
+
+    private static void readFile() {
+        try {
+            FileReader fileReader = new FileReader("transactions.csv");
+            BufferedReader bufferedReader = new BufferedReader(fileReader);
+            bufferedReader.readLine();
+
+            String line;
+            while((line = bufferedReader.readLine())!= null){
+                String[] tokens = line.split("\\|");
+                AccountTransaction currentTransaction = new AccountTransaction();
+                currentTransaction.setDate(LocalDate.parse(tokens[0]));
+                currentTransaction.setTime(LocalTime.parse(tokens[1]));
+                currentTransaction.setDescription(tokens[2]);
+                currentTransaction.setVendor(tokens[3]);
+                currentTransaction.setAmount(Double.parseDouble(tokens[4]));
+                transactions.add(currentTransaction);
+            }
+            bufferedReader.close();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private static void displayDepositEntries() {
