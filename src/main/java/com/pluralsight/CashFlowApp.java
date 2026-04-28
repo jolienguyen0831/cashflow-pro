@@ -265,81 +265,119 @@ public class CashFlowApp {
         double expense = 0;
         readFile();
         LocalDate startOfMonth = now.withDayOfMonth(1);
-        System.out.println("\n\tREPORT MONTH TO DATE");
+        System.out.println(" ".repeat(30) + "MONTH TO DATE REPORT");
         System.out.println("-".repeat(80));
-        for (AccountTransaction t : transactions){
-            if (!t.getDate().isBefore(startOfMonth)){
+        for (AccountTransaction t : transactions) {
+            if (!t.getDate().isBefore(startOfMonth)) {
                 printTransactions(t);
-                if(t.getAmount() >0){
+                if (t.getAmount() > 0) {
                     deposit += t.getAmount();
-                }else{
+                } else {
                     expense += t.getAmount();
                 }
             }
         }
-        System.out.printf("\nMonth to date(MTD) income: $%.2f%n", deposit);
+        System.out.printf("\nMonth to date(MTD) deposit: $%.2f%n", deposit);
         System.out.printf("Month to date(MTD) expense: $%.2f%n", expense);
         System.out.printf("Month to date(MTD) balance: $%.2f%n", deposit + expense);
         Thread.sleep(5000);
     }
 
     private static void searchPreviousMonth() throws InterruptedException {
-        double deposit= 0;
+        double deposit = 0;
         double expense = 0;
         readFile();
-        LocalDate startOfPreviousMonth = now.minusMonths(1).withDayOfMonth(1);
-        LocalDate endOfPreviousMonth = startOfPreviousMonth.withDayOfMonth(startOfPreviousMonth.lengthOfMonth());
+        LocalDate startPreviousMonth = now.minusMonths(1).withDayOfMonth(1);
+        LocalDate endPreviousMonth = startPreviousMonth.withDayOfMonth(startPreviousMonth.lengthOfMonth());
 
-        System.out.println("\n\tREPORT MONTH TO DATE");
+        System.out.println(" ".repeat(30) + "PREVIOUS MONTH REPORT");
         System.out.println("-".repeat(80));
-        for (AccountTransaction t : transactions){
-            if (!t.getDate().isBefore(startOfPreviousMonth) && !t.getDate().isAfter(endOfPreviousMonth)){
+        for (AccountTransaction t : transactions) {
+            if (!t.getDate().isBefore(startPreviousMonth) && !t.getDate().isAfter(endPreviousMonth)) {
                 printTransactions(t);
-                if(t.getAmount() >0){
+                if (t.getAmount() > 0) {
                     deposit += t.getAmount();
-                }else{
+                } else {
                     expense += t.getAmount();
                 }
             }
         }
-        System.out.printf("\nPrevious month income: $%.2f%n", deposit);
+        System.out.printf("\nPrevious month deposit: $%.2f%n", deposit);
         System.out.printf("Previous month expense: $%.2f%n", expense);
         System.out.printf("Previous month balance: $%.2f%n", deposit + expense);
         Thread.sleep(5000);
     }
 
     private static void searchYearToDate() throws InterruptedException {
-     
+        double deposit = 0;
+        double expense = 0;
         readFile();
         LocalDate startYear = now.withDayOfYear(1);
         LocalDate endYear = now;
-        System.out.println("\n\tREPORT MONTH TO DATE");
-        double deposit= 0;
-        double expense = 0;
+        System.out.println(" ".repeat(30) + "YEAR TO DATE REPORT");
         System.out.println("-".repeat(80));
-        for (AccountTransaction t : transactions){
-            if (!t.getDate().isBefore(startYear) && !t.getDate().isAfter(endYear)){
+        for (AccountTransaction t : transactions) {
+            if (!t.getDate().isBefore(startYear) && !t.getDate().isAfter(endYear)) {
                 printTransactions(t);
-                if(t.getAmount() >0){
+                if (t.getAmount() > 0) {
                     deposit += t.getAmount();
-                }else{
+                } else {
                     expense += t.getAmount();
                 }
             }
         }
-        System.out.printf("\nYear to Date(YTD) income: $%.2f%n", deposit);
+        System.out.printf("\nYear to Date(YTD) deposit: $%.2f%n", deposit);
         System.out.printf("Year to Date(YTD) expense: $%.2f%n", expense);
         System.out.printf("Year to Date(YTD) balance: $%.2f%n", deposit + expense);
         Thread.sleep(5000);
 
 
-
     }
 
-    private static void searchPreviousYear() {
+    private static void searchPreviousYear() throws InterruptedException {
+        LocalDate startPreviousYear = now.minusYears(1).withDayOfYear(1);
+        LocalDate endPreviousYear = startPreviousYear.withDayOfYear(startPreviousYear.lengthOfYear());
+        double deposit = 0;
+        double expense = 0;
+        readFile();
+        System.out.println(" ".repeat(30) + " PREVIOUS YEAR REPORT");
+        System.out.println("-".repeat(80));
+        for (AccountTransaction t : transactions) {
+            if (!t.getDate().isBefore(startPreviousYear) && !t.getDate().isAfter(endPreviousYear)) {
+                printTransactions(t);
+                if (t.getAmount() > 0) {
+                    deposit += t.getAmount();
+                } else {
+                    expense += t.getAmount();
+                }
+            }
+        }
+        System.out.printf("\nPrevious year deposit: $%.2f%n", deposit);
+        System.out.printf("Previous year expense: $%.2f%n", expense);
+        System.out.printf("Previous year balance: $%.2f%n", deposit + expense);
+        Thread.sleep(5000);
     }
 
-    private static void searchByVendor() {
+    private static void searchByVendor() throws InterruptedException {
+        readFile();
+        System.out.print("\nEnter vendor name: ");
+        String search = input.nextLine().toLowerCase().trim();
+        System.out.println("-".repeat(80));
+        boolean found = false;
+
+        for (AccountTransaction t : transactions) {
+            if (t.getVendor().toLowerCase().contains(search)) {
+                printTransactions(t);
+                found = true;
+            }
+        }
+        Thread.sleep(4000);
+
+        if (!found) {
+            System.out.println("No matching records found.");
+            Thread.sleep(5000);
+
+        }
     }
 
 
