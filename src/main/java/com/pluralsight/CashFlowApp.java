@@ -114,7 +114,7 @@ public class CashFlowApp {
                     Deposit $%s %s from %s
                     Is this correct?\s""", amount, description, vendor);
             String confirmation = input.nextLine().trim();
-            if(confirmation.equalsIgnoreCase("Yes")|| confirmation.equalsIgnoreCase("y")){
+            if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("y")) {
                 isCorrect = true;
             }
             writeAction(amount, description, vendor);
@@ -137,21 +137,21 @@ public class CashFlowApp {
                     Spend $%s %s from %s
                     Is this correct?\s""", amount, description, vendor);
             String confirmation = input.nextLine().trim();
-            if(confirmation.equalsIgnoreCase("Yes")|| confirmation.equalsIgnoreCase("y")){
+            if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("y")) {
                 isCorrect = true;
             }
             writeAction(amount, description, vendor);
         }
     }
 
-    private static void writeAction(double amount, String description, String vendor){
+    private static void writeAction(double amount, String description, String vendor) {
         try {
             FileWriter writer = new FileWriter("transactions.csv", true);
             BufferedWriter bufferedWriter = new BufferedWriter(writer);
             LocalDateTime localDateTime = LocalDateTime.now();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm:ss");
             String formaterTime = localDateTime.format(formatter);
-            bufferedWriter.write(formaterTime + "|"+ description + "|"+vendor+ "|"+amount);
+            bufferedWriter.write(formaterTime + "|" + description + "|" + vendor + "|" + amount);
             bufferedWriter.newLine();
             System.out.println("Successfully saved to the system!");
             Thread.sleep(1000);
@@ -160,10 +160,11 @@ public class CashFlowApp {
             throw new RuntimeException(e);
         }
     }
+
     private static void displayAllEntries() {
         readFile();
         printHeadLine();
-        for(AccountTransaction t:transactions){
+        for (AccountTransaction t : transactions) {
             printTransactions(t);
         }
     }
@@ -179,7 +180,7 @@ public class CashFlowApp {
 
     private static void printHeadLine() {
         System.out.println("-".repeat(100));
-        System.out.printf("%-28s %-20s %-20s %10s%n", "Date/Time", "Description","Vendor","Amount");
+        System.out.printf("%-28s %-20s %-20s %10s%n", "Date/Time", "Description", "Vendor", "Amount");
         System.out.println("-".repeat(100));
     }
 
@@ -190,7 +191,7 @@ public class CashFlowApp {
             bufferedReader.readLine();
 
             String line;
-            while((line = bufferedReader.readLine())!= null){
+            while ((line = bufferedReader.readLine()) != null) {
                 String[] tokens = line.split("\\|");
                 AccountTransaction currentTransaction = new AccountTransaction();
                 currentTransaction.setDate(LocalDate.parse(tokens[0]));
@@ -210,8 +211,8 @@ public class CashFlowApp {
     private static void displayDepositEntries() {
         readFile();
         printHeadLine();
-        for(AccountTransaction t: transactions){
-            if (t.getAmount()>0){
+        for (AccountTransaction t : transactions) {
+            if (t.getAmount() > 0) {
                 printTransactions(t);
             }
         }
@@ -220,14 +221,54 @@ public class CashFlowApp {
     private static void displayPaymentEntries() {
         readFile();
         printHeadLine();
-        for(AccountTransaction t: transactions){
-            if (t.getAmount()<0){
+        for (AccountTransaction t : transactions) {
+            if (t.getAmount() < 0) {
                 printTransactions(t);
             }
         }
     }
 
-    private static void displayReportScreen() {
+    private static void displayReportScreen() throws InterruptedException {
+        boolean inReportScreen = true;
+        while (inReportScreen) {
+            System.out.print("""
+                    \n REPORT SCREEN
+                    1. Month to Date
+                    2. Previous Month
+                    3. Year to Date
+                    4. Previous Year
+                    5. Search by Vendor
+                    0. Back
+                    Please enter your choice: \s""");
+            byte choice = input.nextByte();
+            switch (choice) {
+                case 1 -> searchMonthtoDate();
+                case 2 -> searchPreviousMonth();
+                case 3 -> searchYearToDate();
+                case 4 -> searchPreviousYear();
+                case 5 -> searchByVendor();
+                case 0 -> inReportScreen = false;
+                default -> {
+                    System.out.println("Invalid Input. Please re-enter");
+                    Thread.sleep(3000);
+                }
+            }
+        }
+    }
+
+    private static void searchMonthtoDate() {
+    }
+
+    private static void searchPreviousMonth() {
+    }
+
+    private static void searchYearToDate() {
+    }
+
+    private static void searchPreviousYear() {
+    }
+
+    private static void searchByVendor() {
     }
 
 
