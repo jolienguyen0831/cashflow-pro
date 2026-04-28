@@ -162,21 +162,25 @@ public class CashFlowApp {
     }
     private static void displayAllEntries() {
         readFile();
-        displayEntries();
+        printHeadLine();
+        for(AccountTransaction t:transactions){
+            printTransactions(t);
+        }
     }
 
-    private static void displayEntries() {
+    private static void printTransactions(AccountTransaction t) {
+        System.out.printf("%s %-18s %-20s %-20s %10s%n",
+                t.getDate(),
+                t.getTime(),
+                t.getDescription(),
+                t.getVendor(),
+                t.getAmount());
+    }
+
+    private static void printHeadLine() {
         System.out.println("-".repeat(100));
         System.out.printf("%-28s %-20s %-20s %10s%n", "Date/Time", "Description","Vendor","Amount");
         System.out.println("-".repeat(100));
-        for(AccountTransaction t:transactions){
-            System.out.printf("%s %-18s %-20s %-20s %10s%n",
-                    t.getDate(),
-                    t.getTime(),
-                    t.getDescription(),
-                    t.getVendor(),
-                    t.getAmount());
-        }
     }
 
     private static void readFile() {
@@ -204,9 +208,23 @@ public class CashFlowApp {
     }
 
     private static void displayDepositEntries() {
+        readFile();
+        printHeadLine();
+        for(AccountTransaction t: transactions){
+            if (t.getAmount()>0){
+                printTransactions(t);
+            }
+        }
     }
 
     private static void displayPaymentEntries() {
+        readFile();
+        printHeadLine();
+        for(AccountTransaction t: transactions){
+            if (t.getAmount()<0){
+                printTransactions(t);
+            }
+        }
     }
 
     private static void displayReportScreen() {
