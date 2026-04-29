@@ -120,19 +120,22 @@ public class CashFlowApp {
         return input.nextLine().trim();
     }
 
-    private static void enterDeposit() {
+    private static void enterTransaction(boolean isPayment) {
         boolean isCorrect = false;
         while (!isCorrect) {
-            System.out.print("\nPlease enter your deposit amount: ");
+            System.out.print("\nPlease enter amount: ");
             double amount = input.nextDouble();
             input.nextLine();
             if (amount <= 0) {
                 System.out.println("Invalid amount. Deposit must be greater than 0.");
                 continue;
             }
-            System.out.print("Enter your deposit description: ");
+            if(isPayment){
+                amount = -Math.abs(amount);
+            }
+            System.out.print("Enter description: ");
             String description = readInput();
-            System.out.print("Enter your deposit vendor:  ");
+            System.out.print("Enter vendor:  ");
             String vendor = readInput();
             LocalDate date = null;
             while (date == null) {
@@ -147,10 +150,13 @@ public class CashFlowApp {
                     System.out.println("Invalid input. Please use yyyy-MM-dd.");
                 }
             }
-            System.out.printf("""
-                    Please confirm if the information if correct.
-                    Deposit $%s %s from %s on %s
-                    Is this correct?\s""", amount, description, vendor,date);
+            if (isPayment) {
+                System.out.printf("%nSpend $%s %s from %s on %s%n", amount, description, vendor,date);
+            } else {
+                System.out.printf("%nDeposit $%s %s from %s on %s%n",amount, description, vendor,date);
+            }
+            System.out.println("Please confirm if the information if correct.(yes/no)");
+
             String confirmation = readString();
             if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("Y")) {
                 isCorrect = true;
@@ -160,49 +166,13 @@ public class CashFlowApp {
             }
         }
     }
-
-    private static void enterPayment() {
-        boolean isCorrect = false;
-        while (!isCorrect) {
-            System.out.print("\nPlease enter your spending amount: ");
-            double amount = input.nextDouble();
-            input.nextLine();
-            if (amount <= 0) {
-                System.out.println("Invalid amount. Deposit must be greater than 0.");
-                continue;
-            }
-            amount = -Math.abs(amount);
-            System.out.print("Enter your expense description: ");
-            String description = readInput();
-            System.out.print("Enter your expense vendor:  ");
-            String vendor = readInput();
-            LocalDate date = null;
-            while (date == null) {
-                System.out.print("\nEnter date (yyyy-MM-dd) or press Enter for today: ");
-                String dateInput = readInput();
-                if (dateInput.isEmpty()) {
-                    date = LocalDate.now();
-                    break;
-                }
-                date = parseDate(dateInput);
-                if (date == null) {
-                    System.out.println("Invalid input. Please use yyyy-MM-dd.");
-                }
-            }
-            System.out.printf("""
-                    Please confirm if the information if correct.
-                    Spend $%s %s from %s on %s
-                    Is this correct?\s""", amount, description, vendor,date);
-            String confirmation = readInput();
-            if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("y")) {
-                isCorrect = true;
-                writeAction(date,amount, description, vendor);
-
-            } else {
-                System.out.println("Let's re-enter the information");
-            }
-        }
+    private static void enterDeposit() {
+        enterTransaction(false);
     }
+    private static void enterPayment() {
+        enterTransaction(true);
+    }
+
 
     private static void writeAction(LocalDate date, double amount, String description, String vendor) {
         try {
@@ -463,7 +433,7 @@ public class CashFlowApp {
                 break;
             }
             endDate = parseDate(end);
-            if (startDate == null) {
+            if (endDate == null) {
                 System.out.println("Invalid input. Please use yyyy-MM-dd.");
             }
         }
