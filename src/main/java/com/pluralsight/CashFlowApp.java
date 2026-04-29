@@ -24,7 +24,7 @@ public class CashFlowApp {
                     L. Ledger
                     X. Exit
                     Please enter your choice: \s""");
-            String choice = input.nextLine().toLowerCase().trim();
+            String choice = readString();
             switch (choice) {
                 case "d" -> runDepositScreen();
                 case "p" -> runPaymentScreen();
@@ -43,7 +43,7 @@ public class CashFlowApp {
                     E. Enter deposit information
                     H. Return to homescreen
                     Please enter your choice: \s""");
-            String choice = input.nextLine().toLowerCase().trim();
+            String choice = readString();
             switch (choice) {
                 case "e" -> enterDeposit();
                 case "h" -> isInDeposit = false;
@@ -63,7 +63,7 @@ public class CashFlowApp {
                     E. Enter expense information
                     H. Return to homescreen
                     Please enter you choice: \s""");
-            String choice = input.nextLine().toLowerCase().trim();
+            String choice = readString();
             switch (choice) {
                 case "e" -> enterPayment();
                 case "h" -> isInPayment = false;
@@ -86,7 +86,7 @@ public class CashFlowApp {
                     R. Report
                     H. Return to homescreen
                     Please enter your choice: \s""");
-            String choice = input.nextLine().toLowerCase().trim();
+            String choice = readString();
             switch (choice) {
                 case "a" -> displayAllEntries();
                 case "d" -> displayDepositEntries();
@@ -101,6 +101,14 @@ public class CashFlowApp {
         }
     }
 
+    public static String readString() {
+        return input.nextLine().trim().toLowerCase();
+    }
+
+    private static String readInput() {
+        return input.nextLine().trim();
+    }
+
     private static void enterDeposit() {
         boolean isCorrect = false;
         while (!isCorrect) {
@@ -108,18 +116,20 @@ public class CashFlowApp {
             double amount = input.nextDouble();
             input.nextLine();
             System.out.print("Enter your deposit description: ");
-            String description = input.nextLine().trim();
+            String description = readInput();
             System.out.print("Enter your deposit vendor:  ");
-            String vendor = input.nextLine().trim();
+            String vendor = readInput();
             System.out.printf("""
                     Please confirm if the information if correct.
                     Deposit $%s %s from %s
                     Is this correct?\s""", amount, description, vendor);
-            String confirmation = input.nextLine().trim();
-            if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("y")) {
+            String confirmation = readString();
+            if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("Y")) {
                 isCorrect = true;
+                writeAction(amount, description, vendor);
+            } else {
+                System.out.println("Let's re-enter the information");
             }
-            writeAction(amount, description, vendor);
         }
     }
 
@@ -131,18 +141,21 @@ public class CashFlowApp {
             input.nextLine();
             amount = -Math.abs(amount);
             System.out.print("Enter your expense description: ");
-            String description = input.nextLine().trim();
+            String description = readInput();
             System.out.print("Enter your expense vendor:  ");
-            String vendor = input.nextLine().trim();
+            String vendor = readInput();
             System.out.printf("""
                     Please confirm if the information if correct.
                     Spend $%s %s from %s
                     Is this correct?\s""", amount, description, vendor);
-            String confirmation = input.nextLine().trim();
+            String confirmation = readInput();
             if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("y")) {
                 isCorrect = true;
+                writeAction(amount, description, vendor);
+
+            } else {
+                System.out.println("Let's re-enter the information");
             }
-            writeAction(amount, description, vendor);
         }
     }
 
@@ -172,7 +185,7 @@ public class CashFlowApp {
         }
     }
 
-    private static void displayAllEntries(){
+    private static void displayAllEntries() {
         printHeadLine();
         for (AccountTransaction t : transactions) {
             printTransactions(t);
@@ -334,10 +347,9 @@ public class CashFlowApp {
         System.out.printf("Year to Date(YTD) balance: $%.2f%n", deposit + expense);
 
 
-
     }
 
-    private static void searchPreviousYear(){
+    private static void searchPreviousYear() {
         LocalDate startPreviousYear = now.minusYears(1).withDayOfYear(1);
         LocalDate endPreviousYear = startPreviousYear.withDayOfYear(startPreviousYear.lengthOfYear());
         double deposit = 0;
@@ -357,15 +369,15 @@ public class CashFlowApp {
         System.out.printf("\nPrevious year deposit: $%.2f%n", deposit);
         System.out.printf("Previous year expense: $%.2f%n", expense);
         System.out.printf("Previous year balance: $%.2f%n", deposit + expense);
-
     }
 
     private static void searchByVendor() throws InterruptedException {
         System.out.print("\nEnter vendor name: ");
-        String search = input.nextLine().toLowerCase().trim();
+        String search = readString();
         System.out.println("-".repeat(80));
         boolean found = false;
 
+        printHeadLine();
         for (AccountTransaction t : transactions) {
             if (t.getVendor().toLowerCase().contains(search)) {
                 printTransactions(t);
@@ -377,20 +389,68 @@ public class CashFlowApp {
             Thread.sleep(5000);
         }
     }
-    private static void searchByUserValues(){
-        System.out.println("\nStart Date: ");
-        LocalDate start = LocalDate.parse(input.nextLine());
-        System.out.println("End Date: ");
-        LocalDate end = LocalDate.parse(input.nextLine());
-        System.out.println("Enter description: ");
-        String description = input.nextLine().toLowerCase().trim();
-        System.out.println("Enter vendor name: ");
-        String vendor = input.nextLine().toLowerCase().trim();
-        System.out.println("Enter amount: ");
-        double amount = input.nextDouble();
-        input.nextLine();
-        for (AccountTransaction t: transactions){
 
+    private static void searchByUserValues() {
+        System.out.println("\n--- CUSTOM SEARCH ---");
+        LocalDate startDate = null;
+        LocalDate endDate = null;
+        while (startDate== null) {
+            System.out.print("\nStart Date (yyyy-MM-dd) or press Enter to skip: ");
+            String start = readInput();
+            if (start.isEmpty()) {
+                break;
+            }
+            startDate = parseDate(start);
+            if (startDate == null) {
+                System.out.println("Invalid input. Please use yyyy-MM-dd.");
+            }
         }
-    }
-}
+        while (endDate == null) {
+            System.out.print("\nEnd Date (yyyy-MM-dd) or press Enter to skip: ");
+            String end = readInput();
+            if (end.isEmpty()) {
+                break;
+            }
+            endDate = parseDate(end);
+            if (startDate == null) {
+                System.out.println("Invalid input. Please use yyyy-MM-dd.");
+            }
+        }
+            if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+                System.out.println("Invalid input. Start date can't be after end date.");
+                return;
+            }
+            System.out.print("\nEnter description: ");
+            String description = readString();
+            System.out.print("\nEnter vendor name: ");
+            String vendor = readString();
+            System.out.print("\nEnter amount: ");
+            String amountInput = readInput();
+            double amount = 0;
+            if(!amountInput.isEmpty()){
+                amount = Double.parseDouble(amountInput);
+            }
+            printHeadLine();
+
+            for (AccountTransaction t : transactions) {
+                if (startDate != null && t.getDate().isBefore(startDate)) continue;
+                if (endDate != null && t.getDate().isAfter(endDate)) continue;
+                if (!description.isEmpty() && !t.getDescription().toLowerCase().contains(description)) continue;
+                if (!vendor.isEmpty() && !t.getVendor().toLowerCase().contains(vendor)) continue;
+                if (amount != 0 && Math.abs(t.getAmount()) != amount) continue;
+                printTransactions(t);
+            }
+        }
+
+    private static LocalDate parseDate(String input) {
+            if (input.isEmpty()) {
+                return null;
+            }
+            try {
+                return LocalDate.parse(input);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        }
+
