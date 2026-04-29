@@ -15,17 +15,17 @@ public class CashFlowApp {
     public static void main(String[] args) throws InterruptedException {
         readFile();
         System.out.println("""
-                            ========================================
-                                    CASHFLOW MANAGEMENT SYSTEM
-                            ----------------------------------------
-                                       • Add Deposits
-                                       • Record Payments
-                                       • View Ledger Reports
-                                       • Search Transactions
-                            ----------------------------------------
-                                      Welcome & Get Started!
-                            ========================================
-                            """);
+                ========================================
+                        CASHFLOW MANAGEMENT SYSTEM
+                ----------------------------------------
+                           • Add Deposits
+                           • Record Payments
+                           • View Ledger Reports
+                           • Search Transactions
+                ----------------------------------------
+                          Welcome & Get Started!
+                ========================================
+                """);
         boolean isRunning = true;
         while (isRunning) {
             System.out.print("""
@@ -112,12 +112,9 @@ public class CashFlowApp {
         }
     }
 
+    //read user input
     public static String readString() {
         return input.nextLine().trim().toLowerCase();
-    }
-
-    private static String readInput() {
-        return input.nextLine().trim();
     }
 
     private static void enterTransaction(boolean isPayment) {
@@ -126,23 +123,27 @@ public class CashFlowApp {
             System.out.print("\nPlease enter amount: ");
             double amount = input.nextDouble();
             input.nextLine();
+            //prevent zero/ negative input
             if (amount <= 0) {
-                System.out.println("Invalid amount. Deposit must be greater than 0.");
+                System.out.println("Invalid amount. Must be greater than 0.");
                 continue;
             }
-            if(isPayment){
+            //ensure payments are always negative
+            if (isPayment) {
                 amount = -Math.abs(amount);
             }
             System.out.print("Enter description: ");
-            String description = readInput();
+            String description = readString();
             System.out.print("Enter vendor:  ");
-            String vendor = readInput();
+            String vendor = readString();
             LocalDate date = null;
+            //loop until valid or skip
             while (date == null) {
-                System.out.print("\nEnter date (yyyy-MM-dd) or press Enter for today: ");
-                String dateInput = readInput();
+                System.out.print("Enter date (yyyy-MM-dd) or press Enter for today: ");
+                String dateInput = readString();
+                //if user hit Enter, it will be now
                 if (dateInput.isEmpty()) {
-                    date = LocalDate.now();
+                    date = now;
                     break;
                 }
                 date = parseDate(dateInput);
@@ -150,35 +151,39 @@ public class CashFlowApp {
                     System.out.println("Invalid input. Please use yyyy-MM-dd.");
                 }
             }
+            //display if isPayment true for spend and false for deposit
             if (isPayment) {
-                System.out.printf("%nSpend $%s %s from %s on %s%n", amount, description, vendor,date);
+                System.out.printf("%nSpend $%s %s from %s on %s%n", amount, description, vendor, date);
             } else {
-                System.out.printf("%nDeposit $%s %s from %s on %s%n",amount, description, vendor,date);
+                System.out.printf("%nDeposit $%s %s from %s on %s%n", amount, description, vendor, date);
             }
             System.out.println("Please confirm if the information if correct.(yes/no)");
 
             String confirmation = readString();
+            //check confirmation before write to file
             if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("Y")) {
                 isCorrect = true;
-                writeAction(date,amount, description, vendor);
+                writeAction(date, amount, description, vendor);
             } else {
                 System.out.println("Let's re-enter the information");
             }
         }
     }
+
     private static void enterDeposit() {
         enterTransaction(false);
     }
+
     private static void enterPayment() {
         enterTransaction(true);
     }
-
 
     private static void writeAction(LocalDate date, double amount, String description, String vendor) {
         try {
             FileWriter writer = new FileWriter("transactions.csv", true);
             BufferedWriter bufferedWriter = new BufferedWriter(writer);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm:ss");
+            //combine user date and current time
             LocalDateTime localDateTime = LocalDateTime.of(date, LocalTime.now());
             String formattedTime = localDateTime.format(formatter);
             bufferedWriter.write(formattedTime + "|" + description + "|" + vendor + "|" + amount);
@@ -191,6 +196,7 @@ public class CashFlowApp {
             currentTransaction.setAmount(amount);
 
             transactions.add(currentTransaction);
+            //keep list sorted after every transaction added
             sortTransactions();
 
             System.out.println("Successfully saved to the system!");
@@ -230,6 +236,7 @@ public class CashFlowApp {
             BufferedReader bufferedReader = new BufferedReader(fileReader);
             bufferedReader.readLine();
             String line;
+
             while ((line = bufferedReader.readLine()) != null) {
                 String[] tokens = line.split("\\|");
                 AccountTransaction currentTransaction = new AccountTransaction();
@@ -247,7 +254,7 @@ public class CashFlowApp {
             e.printStackTrace();
         }
     }
-
+    //sort newest to oldest transaction
     private static void sortTransactions() {
         Comparator<AccountTransaction> dateComparator = Comparator.comparing(AccountTransaction::getDate)
                 .thenComparing(AccountTransaction::getTime).reversed();
@@ -285,7 +292,7 @@ public class CashFlowApp {
                     6. Custom Search
                     0. Back
                     Please enter your choice: \s""");
-            String choiceInput = readInput();
+            String choiceInput = readString();
             switch (choiceInput) {
                 case "1" -> searchMonthToDate();
                 case "2" -> searchPreviousMonth();
@@ -366,8 +373,6 @@ public class CashFlowApp {
         System.out.printf("\nYear to Date(YTD) deposit: $%.2f%n", deposit);
         System.out.printf("Year to Date(YTD) expense: $%.2f%n", expense);
         System.out.printf("Year to Date(YTD) balance: $%.2f%n", deposit + expense);
-
-
     }
 
     private static void searchPreviousYear() {
@@ -415,20 +420,24 @@ public class CashFlowApp {
         System.out.println("\n--- CUSTOM SEARCH ---");
         LocalDate startDate = null;
         LocalDate endDate = null;
+        //loop until user enters valid date OR skips
         while (startDate == null) {
             System.out.print("\nStart Date (yyyy-MM-dd) or press Enter to skip: ");
-            String start = readInput();
+            String start =readString();
+            //if user presses Enter, skip filter
             if (start.isEmpty()) {
                 break;
             }
+            //convert String into LocalDate
             startDate = parseDate(start);
+            //if parsing failed, ask user again
             if (startDate == null) {
                 System.out.println("Invalid input. Please use yyyy-MM-dd.");
             }
         }
         while (endDate == null) {
             System.out.print("\nEnd Date (yyyy-MM-dd) or press Enter to skip: ");
-            String end = readInput();
+            String end = readString();
             if (end.isEmpty()) {
                 break;
             }
@@ -446,19 +455,25 @@ public class CashFlowApp {
         System.out.print("\nEnter vendor name or press Enter to skip: ");
         String vendor = readString();
         System.out.print("\nEnter amount or press Enter to skip: ");
-        String amountInput = readInput();
+        String amountInput = readString();
         double amount = 0;
+        //only convert if user entered something, if not mean they skip filter
         if (!amountInput.isEmpty()) {
             amount = Double.parseDouble(amountInput);
         }
         printHeadLine();
 
         for (AccountTransaction t : transactions) {
+            //skip if date exists and before start date
             if (startDate != null && t.getDate().isBefore(startDate)) continue;
+            //skip it date exist and after end date
             if (endDate != null && t.getDate().isAfter(endDate)) continue;
+            //skip if description isn't empty and doesn't match
             if (!description.isEmpty() && !t.getDescription().toLowerCase().contains(description)) continue;
+            //skip if vendor isn't empty and doesn't match
             if (!vendor.isEmpty() && !t.getVendor().toLowerCase().contains(vendor)) continue;
-            if (amount != 0 && Math.abs(t.getAmount()) != amount) continue;
+            //skip if amountInput was entered and doesn't match(check both payment and deposit for absolute amount
+            if (!amountInput.isEmpty() && Math.abs(t.getAmount()) != amount) continue;
             printTransactions(t);
         }
     }
