@@ -215,17 +215,37 @@ public class CashFlowApp {
     }
 
     private static void printTransactions(AccountTransaction t) {
-        System.out.printf("%s %-18s %-20s %-20s %10s%n",
-                t.getDate(),
-                t.getTime(),
-                t.getDescription(),
-                t.getVendor(),
-                t.getAmount());
+        String bold = "\033[1m";
+        String reset = "\033[0m";
+        String type;
+        if (t.getAmount() < 0) {
+            type = "PAYMENT";
+            // payment to bold
+            System.out.printf(bold + "%-12s %-10s %-20s %-20s %10s %-10s%n" + reset,
+                    t.getDate(),
+                    t.getTime(),
+                    t.getDescription(),
+                    t.getVendor(),
+                    t.getAmount(),
+                    type);
+        } else {
+            type = "DEPOSIT";
+            // normal deposit
+            System.out.printf("%-12s %-10s %-20s %-20s %10s %-10s%n",
+                    t.getDate(),
+                    t.getTime(),
+                    t.getDescription(),
+                    t.getVendor(),
+                    t.getAmount(),
+                    type);
+        }
+
     }
 
     private static void printHeadLine() {
         System.out.println("-".repeat(100));
-        System.out.printf("%-28s %-20s %-20s %10s%n", "Date/Time", "Description", "Vendor", "Amount");
+        System.out.printf("%-12s %-10s %-20s %-20s %10s %-10s%n",
+                "Date", "Time", "Description", "Vendor", "Amount", "Type");
         System.out.println("-".repeat(100));
     }
 
@@ -313,8 +333,9 @@ public class CashFlowApp {
         double deposit = 0;
         double expense = 0;
         LocalDate startOfMonth = now.withDayOfMonth(1);
-        System.out.println(" ".repeat(30) + "MONTH TO DATE REPORT");
-        System.out.println("-".repeat(80));
+        System.out.println(" ".repeat(35) + "MONTH TO DATE REPORT");
+        System.out.println("-".repeat(100));
+        printHeadLine();
         for (AccountTransaction t : transactions) {
             if (!t.getDate().isBefore(startOfMonth)) {
                 printTransactions(t);
@@ -336,8 +357,9 @@ public class CashFlowApp {
         LocalDate startPreviousMonth = now.minusMonths(1).withDayOfMonth(1);
         LocalDate endPreviousMonth = startPreviousMonth.withDayOfMonth(startPreviousMonth.lengthOfMonth());
 
-        System.out.println(" ".repeat(30) + "PREVIOUS MONTH REPORT");
-        System.out.println("-".repeat(80));
+        System.out.println(" ".repeat(35) + "PREVIOUS MONTH REPORT");
+        System.out.println("-".repeat(100));
+        printHeadLine();
         for (AccountTransaction t : transactions) {
             if (!t.getDate().isBefore(startPreviousMonth) && !t.getDate().isAfter(endPreviousMonth)) {
                 printTransactions(t);
@@ -358,8 +380,9 @@ public class CashFlowApp {
         double expense = 0;
         LocalDate startYear = now.withDayOfYear(1);
         LocalDate endYear = now;
-        System.out.println(" ".repeat(30) + "YEAR TO DATE REPORT");
-        System.out.println("-".repeat(80));
+        System.out.println(" ".repeat(35) + "YEAR TO DATE REPORT");
+        System.out.println("-".repeat(100));
+        printHeadLine();
         for (AccountTransaction t : transactions) {
             if (!t.getDate().isBefore(startYear) && !t.getDate().isAfter(endYear)) {
                 printTransactions(t);
@@ -380,8 +403,9 @@ public class CashFlowApp {
         LocalDate endPreviousYear = startPreviousYear.withDayOfYear(startPreviousYear.lengthOfYear());
         double deposit = 0;
         double expense = 0;
-        System.out.println(" ".repeat(30) + " PREVIOUS YEAR REPORT");
-        System.out.println("-".repeat(80));
+        System.out.println(" ".repeat(35) + " PREVIOUS YEAR REPORT");
+        System.out.println("-".repeat(100));
+        printHeadLine();
         for (AccountTransaction t : transactions) {
             if (!t.getDate().isBefore(startPreviousYear) && !t.getDate().isAfter(endPreviousYear)) {
                 printTransactions(t);
@@ -400,7 +424,7 @@ public class CashFlowApp {
     private static void searchByVendor() throws InterruptedException {
         System.out.print("\nEnter vendor name: ");
         String search = readString();
-        System.out.println("-".repeat(80));
+        System.out.println("-".repeat(100));
         boolean found = false;
 
         printHeadLine();
@@ -423,7 +447,7 @@ public class CashFlowApp {
         //loop until user enters valid date OR skips
         while (startDate == null) {
             System.out.print("\nStart Date (yyyy-MM-dd) or press Enter to skip: ");
-            String start =readString();
+            String start = readString();
             //if user presses Enter, skip filter
             if (start.isEmpty()) {
                 break;
@@ -462,7 +486,7 @@ public class CashFlowApp {
             amount = Double.parseDouble(amountInput);
         }
         printHeadLine();
-
+        boolean found = false;
         for (AccountTransaction t : transactions) {
             //skip if date exists and before start date
             if (startDate != null && t.getDate().isBefore(startDate)) continue;
@@ -475,6 +499,10 @@ public class CashFlowApp {
             //skip if amountInput was entered and doesn't match(check both payment and deposit for absolute amount
             if (!amountInput.isEmpty() && Math.abs(t.getAmount()) != amount) continue;
             printTransactions(t);
+            found = true;
+        }
+        if (!found) {
+            System.out.println("\nNo matching transactions found");
         }
     }
 
