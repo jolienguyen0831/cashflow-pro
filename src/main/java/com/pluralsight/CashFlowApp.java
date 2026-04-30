@@ -46,7 +46,10 @@ public class CashFlowApp {
                 case "p" -> displayPaymentScreen();
                 case "l" -> displayLedgerScreen();
                 case "x" -> isRunning = false;
-                default -> System.out.println("Invalid input. Please re-enter!");
+                default -> {
+                    System.out.println("Invalid input. Please re-enter!");
+                    pause(2000);
+                }
             }
         }
     }
@@ -60,8 +63,8 @@ public class CashFlowApp {
     }
 
     private static void displayDepositScreen() {
-        boolean nnDepositScreen = true;
-        while (nnDepositScreen) {
+        boolean inDepositScreen = true;
+        while (inDepositScreen) {
             System.out.print("""
                             \n
                             DEPOSIT SCREEN
@@ -72,7 +75,7 @@ public class CashFlowApp {
             String choice = readInput();
             switch (choice) {
                 case "e" -> enterDeposit();
-                case "h" -> nnDepositScreen = false;
+                case "h" -> inDepositScreen = false;
                 default -> {
                     System.out.println("Invalid input. Please re-enter!");
                     pause(3000);
@@ -206,7 +209,7 @@ public class CashFlowApp {
             BufferedWriter bufferedWriter = new BufferedWriter(writer);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm:ss");
             //combine user date and current time
-            LocalDateTime localDateTime = LocalDateTime.of(date, LocalTime.now());
+            LocalDateTime localDateTime = LocalDateTime.of(date, LocalTime.now().withNano(0));
             String formattedTime = localDateTime.format(formatter);
             bufferedWriter.write(formattedTime + "|" + description + "|" + vendor + "|" + amount);
             bufferedWriter.newLine();
@@ -356,7 +359,7 @@ public class CashFlowApp {
         double deposit = 0;
         double payment = 0;
         LocalDate startOfMonth = LocalDate.now().withDayOfMonth(1);
-        System.out.println("\n"+" ".repeat(35) + "MONTH TO DATE REPORT");
+        System.out.println("\n" + " ".repeat(35) + "MONTH TO DATE REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
         for (AccountTransaction t : transactions) {
@@ -378,7 +381,7 @@ public class CashFlowApp {
         LocalDate startPreviousMonth = LocalDate.now().minusMonths(1).withDayOfMonth(1);
         LocalDate endPreviousMonth = startPreviousMonth.withDayOfMonth(startPreviousMonth.lengthOfMonth());
 
-        System.out.println("\n"+" ".repeat(35) + "PREVIOUS MONTH REPORT");
+        System.out.println("\n" + " ".repeat(35) + "PREVIOUS MONTH REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
         for (AccountTransaction t : transactions) {
@@ -399,7 +402,7 @@ public class CashFlowApp {
         double payment = 0;
         LocalDate startYear = LocalDate.now().withDayOfYear(1);
         LocalDate endYear = LocalDate.now();
-        System.out.println("\n"+" ".repeat(35) + "YEAR TO DATE REPORT");
+        System.out.println("\n" + " ".repeat(35) + "YEAR TO DATE REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
         for (AccountTransaction t : transactions) {
@@ -420,7 +423,7 @@ public class CashFlowApp {
         LocalDate endPreviousYear = startPreviousYear.withDayOfYear(startPreviousYear.lengthOfYear());
         double deposit = 0;
         double payment = 0;
-        System.out.println("\n"+" ".repeat(35) + " PREVIOUS YEAR REPORT");
+        System.out.println("\n" + " ".repeat(35) + " PREVIOUS YEAR REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
         for (AccountTransaction t : transactions) {
@@ -486,7 +489,7 @@ public class CashFlowApp {
             }
             switch (choice) {
                 case "e" -> {
-                    exactAmount = promptExactAmount("Enter exact amount: ");
+                    exactAmount = promptExactAmount();
                     isEnteringAmount = false;
                 }
                 case "r" -> {
@@ -583,11 +586,11 @@ public class CashFlowApp {
         }
     }
 
-    private static Double promptExactAmount(String prompt) {
+    private static Double promptExactAmount() {
         Double exactAmount = null;
         boolean isEnteringExactAmount = true;
         while (isEnteringExactAmount) {
-            System.out.print(prompt);
+            System.out.print("Enter exact amount: ");
             String amountInput = readInput();
             if (amountInput.isEmpty()) {
                 System.out.println("Amount cannot be empty");
