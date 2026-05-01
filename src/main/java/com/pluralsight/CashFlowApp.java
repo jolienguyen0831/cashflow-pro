@@ -148,6 +148,7 @@ public class CashFlowApp {
             System.out.print("\nPlease enter amount: ");
             double amount = input.nextDouble();
             input.nextLine();
+
             //prevent zero/ negative input
             if (amount <= 0) {
                 System.out.println("Invalid amount. Must be greater than 0.");
@@ -161,6 +162,7 @@ public class CashFlowApp {
             String description = readInput();
             System.out.print("Enter vendor:  ");
             String vendor = readInput();
+
             LocalDate date = null;
             //loop until valid or skip
             while (date == null) {
@@ -182,10 +184,9 @@ public class CashFlowApp {
             } else {
                 System.out.printf("%nDeposit $%s %s from %s on %s%n", amount, description, vendor, date);
             }
+            //confirm before write to file
             System.out.println("Please confirm if the information if correct.(yes/no)");
-
             String confirmation = readInput();
-            //check confirmation before write to file
             if (confirmation.equalsIgnoreCase("Yes") || confirmation.equalsIgnoreCase("Y")) {
                 isCorrect = true;
                 saveTransaction(date, amount, description, vendor);
@@ -218,13 +219,15 @@ public class CashFlowApp {
             String formattedTime = localDateTime.format(formatter);
             bufferedWriter.write(formattedTime + "|" + description + "|" + vendor + "|" + amount);
             bufferedWriter.newLine();
+
+            //make new empty transaction and fill in that transaction object
             AccountTransaction currentTransaction = new AccountTransaction();
             currentTransaction.setDate(localDateTime.toLocalDate());
             currentTransaction.setTime(localDateTime.toLocalTime());
             currentTransaction.setDescription(description);
             currentTransaction.setVendor(vendor);
             currentTransaction.setAmount(amount);
-
+            //add that transaction to ArrayList
             transactions.add(currentTransaction);
             //keep list sorted after every transaction added
             sortTransactions();
@@ -244,29 +247,29 @@ public class CashFlowApp {
         }
     }
 
-    private static void printTransaction(AccountTransaction t) {
+    private static void printTransaction(AccountTransaction transaction) {
         String bold = "\033[1m";
         String reset = "\033[0m";
         String type;
-        if (t.getAmount() < 0) {
+        if (transaction.getAmount() < 0) {
             type = "PAYMENT";
             // payment to bold
             System.out.printf(bold + "%-12s %-10s %-20s %-20s %10s %-10s%n" + reset,
-                    t.getDate(),
-                    t.getTime(),
-                    t.getDescription(),
-                    t.getVendor(),
-                    t.getAmount(),
+                    transaction.getDate(),
+                    transaction.getTime(),
+                    transaction.getDescription(),
+                    transaction.getVendor(),
+                    transaction.getAmount(),
                     type);
         } else {
             type = "DEPOSIT";
             // normal deposit
             System.out.printf("%-12s %-10s %-20s %-20s %10s %-10s%n",
-                    t.getDate(),
-                    t.getTime(),
-                    t.getDescription(),
-                    t.getVendor(),
-                    t.getAmount(),
+                    transaction.getDate(),
+                    transaction.getTime(),
+                    transaction.getDescription(),
+                    transaction.getVendor(),
+                    transaction.getAmount(),
                     type);
         }
 
@@ -284,6 +287,7 @@ public class CashFlowApp {
         try {
             FileReader fileReader = new FileReader("transactions.csv");
             BufferedReader bufferedReader = new BufferedReader(fileReader);
+            //skip the headline
             bufferedReader.readLine();
             String line;
 
@@ -314,18 +318,18 @@ public class CashFlowApp {
 
     private static void displayDepositEntries() {
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (t.getAmount() > 0) {
-                printTransaction(t);
+        for (AccountTransaction transaction : transactions) {
+            if (transaction.getAmount() > 0) {
+                printTransaction(transaction);
             }
         }
     }
 
     private static void displayPaymentEntries() {
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (t.getAmount() < 0) {
-                printTransaction(t);
+        for (AccountTransaction transaction : transactions) {
+            if (transaction.getAmount() < 0) {
+                printTransaction(transaction);
             }
         }
     }
@@ -367,13 +371,14 @@ public class CashFlowApp {
         System.out.println("\n" + " ".repeat(35) + "MONTH TO DATE REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (!t.getDate().isBefore(startOfMonth)) {
-                printTransaction(t);
-                if (t.getAmount() > 0) {
-                    deposit += t.getAmount();
+        for (AccountTransaction transaction : transactions) {
+            //if transaction date is not before the first day of the month
+            if (!transaction.getDate().isBefore(startOfMonth)) {
+                printTransaction(transaction);
+                if (transaction.getAmount() > 0) {
+                    deposit += transaction.getAmount();
                 } else {
-                    payment += t.getAmount();
+                    payment += transaction.getAmount();
                 }
             }
         }
@@ -389,13 +394,14 @@ public class CashFlowApp {
         System.out.println("\n" + " ".repeat(35) + "PREVIOUS MONTH REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (!t.getDate().isBefore(startPreviousMonth) && !t.getDate().isAfter(endPreviousMonth)) {
-                printTransaction(t);
-                if (t.getAmount() > 0) {
-                    deposit += t.getAmount();
+        for (AccountTransaction transaction : transactions) {
+            //of transaction date is not before the first day and not after last day of previous month
+            if (!transaction.getDate().isBefore(startPreviousMonth) && !transaction.getDate().isAfter(endPreviousMonth)) {
+                printTransaction(transaction);
+                if (transaction.getAmount() > 0) {
+                    deposit += transaction.getAmount();
                 } else {
-                    payment += t.getAmount();
+                    payment += transaction.getAmount();
                 }
             }
         }
@@ -410,13 +416,14 @@ public class CashFlowApp {
         System.out.println("\n" + " ".repeat(35) + "YEAR TO DATE REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (!t.getDate().isBefore(startYear) && !t.getDate().isAfter(endYear)) {
-                printTransaction(t);
-                if (t.getAmount() > 0) {
-                    deposit += t.getAmount();
+        for (AccountTransaction transaction : transactions) {
+            //if transaction date is not before the first day of the year and not after today
+            if (!transaction.getDate().isBefore(startYear) && !transaction.getDate().isAfter(endYear)) {
+                printTransaction(transaction);
+                if (transaction.getAmount() > 0) {
+                    deposit += transaction.getAmount();
                 } else {
-                    payment += t.getAmount();
+                    payment += transaction.getAmount();
                 }
             }
         }
@@ -431,13 +438,14 @@ public class CashFlowApp {
         System.out.println("\n" + " ".repeat(35) + " PREVIOUS YEAR REPORT");
         System.out.println("-".repeat(100));
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (!t.getDate().isBefore(startPreviousYear) && !t.getDate().isAfter(endPreviousYear)) {
-                printTransaction(t);
-                if (t.getAmount() > 0) {
-                    deposit += t.getAmount();
+        for (AccountTransaction transaction : transactions) {
+            //if transaction date is not before beginning and last day of last year
+            if (!transaction.getDate().isBefore(startPreviousYear) && !transaction.getDate().isAfter(endPreviousYear)) {
+                printTransaction(transaction);
+                if (transaction.getAmount() > 0) {
+                    deposit += transaction.getAmount();
                 } else {
-                    payment += t.getAmount();
+                    payment += transaction.getAmount();
                 }
             }
         }
@@ -451,9 +459,9 @@ public class CashFlowApp {
         boolean found = false;
 
         printHeaderLine();
-        for (AccountTransaction t : transactions) {
-            if (t.getVendor().toLowerCase().contains(search)) {
-                printTransaction(t);
+        for (AccountTransaction transaction : transactions) {
+            if (transaction.getVendor().toLowerCase().contains(search)) {
+                printTransaction(transaction);
                 found = true;
             }
         }
@@ -530,29 +538,23 @@ public class CashFlowApp {
         }
         printHeaderLine();
         boolean found = false;
-        double deposit = 0;
-        double payment = 0;
-        for (AccountTransaction t : transactions) {
+        for (AccountTransaction transaction : transactions) {
             //skip if date exists and before start/ after end date
-            if (matches(t, startDate, endDate, description, vendor, exactAmount, minAmount, maxAmount)) {
-                printTransaction(t);
+            if (matches(transaction, startDate, endDate, description, vendor, exactAmount, minAmount, maxAmount)) {
+                printTransaction(transaction);
                 found = true;
-                if (t.getAmount() > 0) {
-                    deposit += t.getAmount();
-                } else {
-                    payment += t.getAmount();
-                }
             }
         }
+        System.out.println("-".repeat(100));
         if (!found) {
             System.out.println("\nNo matching transactions found");
-        } else {
-            printTotal(deposit, payment);
         }
     }
 
     private static boolean matches(AccountTransaction t, LocalDate startDate, LocalDate endDate, String description, String vendor, Double exactAmount, Double minAmount, Double maxAmount) {
+        //skip if transaction before start date
         if (startDate != null && t.getDate().isBefore(startDate)) return false;
+        //skip if transaction after end date
         if (endDate != null && t.getDate().isAfter(endDate)) return false;
         //skip if description isn't empty and doesn't match
         if (!description.isEmpty() && !t.getDescription().toLowerCase().contains(description)) return false;
