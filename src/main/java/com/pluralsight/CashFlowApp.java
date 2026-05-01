@@ -24,7 +24,7 @@ public class CashFlowApp {
                  ===========================================
                          Welcome & Get Started!
                  ===========================================
-                """);
+                 """);
         pause(2000);
         boolean isRunning = true;
         while (isRunning) {
@@ -209,7 +209,12 @@ public class CashFlowApp {
             BufferedWriter bufferedWriter = new BufferedWriter(writer);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm:ss");
             //combine user date and current time
-            LocalDateTime localDateTime = LocalDateTime.of(date, LocalTime.now().withNano(0));
+            LocalDateTime localDateTime;
+            if (date.equals(LocalDate.now())) {
+                localDateTime = LocalDateTime.now().withNano(0);
+            } else {
+                localDateTime = LocalDateTime.of(date, LocalTime.MIDNIGHT);
+            }
             String formattedTime = localDateTime.format(formatter);
             bufferedWriter.write(formattedTime + "|" + description + "|" + vendor + "|" + amount);
             bufferedWriter.newLine();
