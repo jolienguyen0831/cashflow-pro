@@ -45,7 +45,7 @@
   - Business logic( filtering, calculations)
   - Data persistence
 
-### 📂 Project Structure
+### 📝 Project Structure
 - `CashFlowApp.java` -> Main application, menu navigation, and core features
 - `AccountTransaction.java` -> Transaction class
 - `transactions.csv` -> Stores transaction data
@@ -57,20 +57,20 @@
 4. Run `CashFlowApp.java`
 5. Follow on-screen prompts to interact with the system
 
-### 🖥️ Sample Workflow
+### 📃 Sample Workflow
 1. User selects "Add Deposit"
 2. Enters amount, description, vendor, and date
 3. Confirms transaction
 4. System saves data and updates ledger
 5. User views reports or searches transactions
 
-### 💡 Example Use Cases
+### 🧐 Example Use Cases
 - Track personal expenses and income
 - Review spending patterns over time
 - Quickly search for transactions by option filters
   
 
-## 🔮 Future Improvements
+##  Future Improvements
 - Add graphical user interface (GUI)
 - Add user authentication
 - Improve search performance for large datasets
